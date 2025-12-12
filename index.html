@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Project Visible Abs — 90 Day Dashboard</title>
+  <style>
+    :root{
+      --bg0:#070A12;
+      --bg1:#0B1022;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.10);
+      --line: rgba(255,255,255,.12);
+      --txt: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.66);
+      --muted2: rgba(255,255,255,.48);
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --accent:#60a5fa;
+      --accent2:#a78bfa;
+      --accent3:#fb7185;
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color:var(--txt);
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(96,165,250,.25), transparent 60%),
+        radial-gradient(900px 500px at 85% 10%, rgba(167,139,250,.22), transparent 60%),
+        radial-gradient(900px 500px at 60% 85%, rgba(251,113,133,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px 16px 90px;
+    }
+
+    .topbar{
+      display:flex;
+      gap:14px;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom: 14px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background:
+        radial-gradient(12px 12px at 30% 30%, rgba(255,255,255,.8), transparent 65%),
+        linear-gradient(135deg, rgba(96,165,250,.95), rgba(167,139,250,.95), rgba(251,113,133,.85));
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: conic-gradient(from 90deg, rgba(255,255,255,.0), rgba(255,255,255,.25), rgba(255,255,255,0));
+      animation: spin 5s linear infinite;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    h1{
+      font-size: 18px;
+      margin:0;
+      letter-spacing: .2px;
+    }
+    .sub{
+      margin:2px 0 0;
+      color:var(--muted);
+      font-size: 13px;
+    }
+
+    .pillrow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-end;
+    }
+
+    .pill{
+      padding:10px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      display:flex;
+      gap:10px;
+      align-items:center;
+      font-size: 13px;
+    }
+    .pill b{font-variant-numeric: tabular-nums;}
+    .pill .dot{
+      width:10px;height:10px;border-radius:99px;background:var(--accent);
+      box-shadow: 0 0 18px rgba(96,165,250,.7);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      padding: 16px;
+    }
+
+    .card h2{
+      margin:0 0 10px;
+      font-size: 14px;
+      color: rgba(255,255,255,.90);
+      letter-spacing:.2px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .card h2 .tag{
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      color: var(--muted);
+      background: rgba(255,255,255,.05);
+    }
+
+    .hud{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px;
+      align-items:stretch;
+    }
+    @media (max-width: 640px){
+      .hud{grid-template-columns:1fr}
+    }
+
+    .ring{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding: 8px 0;
+      position:relative;
+    }
+    .ring .center{
+      position:absolute;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      text-align:center;
+      transform: translateY(2px);
+    }
+    .big{
+      font-size: 34px;
+      letter-spacing: .2px;
+      font-variant-numeric: tabular-nums;
+      margin:0;
+    }
+    .small{
+      margin:0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .tiny{
+      margin:0;
+      font-size: 11px;
+      color: var(--muted2);
+      font-family: var(--mono);
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 900px){
+      .stats{grid-template-columns: repeat(2,1fr)}
+    }
+    .stat{
+      padding: 12px;
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      min-height: 82px;
+    }
+    .stat .k{
+      color: var(--muted);
+      font-size: 12px;
+      margin:0 0 8px;
+    }
+    .stat .v{
+      margin:0;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+      display:flex; align-items:baseline; gap:6px; flex-wrap:wrap;
+    }
+    .stat .v span{
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      font-size: 11px;
+      color: rgba(255,255,255,.85);
+      margin-top:8px;
+    }
+    .badge i{font-style:normal}
+
+    .form{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px){
+      .form{grid-template-columns:1fr}
+    }
+
+    label{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    input, select, textarea{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      color: var(--txt);
+      border-radius: 12px;
+      padding: 10px 11px;
+      outline:none;
+      font-size: 14px;
+    }
+    textarea{min-height: 86px; resize: vertical;}
+    input::placeholder, textarea::placeholder{color: rgba(255,255,255,.35)}
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top: 12px;
+    }
+
+    .btn{
+      border:none;
+      cursor:pointer;
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: rgba(255,255,255,.92);
+      background: linear-gradient(135deg, rgba(96,165,250,.92), rgba(167,139,250,.92));
+      box-shadow: 0 16px 40px rgba(96,165,250,.18);
+      font-weight: 650;
+      letter-spacing: .2px;
+      transition: transform .08s ease, filter .2s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .btn:active{transform: translateY(1px) scale(.99)}
+    .btn.secondary{
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+      font-weight: 600;
+    }
+    .btn.danger{
+      background: rgba(239,68,68,.12);
+      border: 1px solid rgba(239,68,68,.35);
+      box-shadow:none;
+    }
+    .btn.small{padding:8px 10px; border-radius: 12px; font-size: 13px;}
+
+    .toggles{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 8px;
+    }
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: rgba(255,255,255,.86);
+      user-select:none;
+    }
+    .toggle input{accent-color: var(--accent); transform: scale(1.05)}
+    .hint{
+      color: var(--muted2);
+      font-size: 12px;
+      margin-top: 10px;
+      line-height: 1.35;
+    }
+
+    .divider{height:1px; background: rgba(255,255,255,.12); margin: 12px 0}
+
+    canvas{
+      width:100%;
+      height: 210px;
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.10);
+    }
+
+    .week{
+      display:grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap:8px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px){
+      .week{grid-template-columns: repeat(4, 1fr)}
+    }
+    .daybox{
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      min-height: 82px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:6px;
+    }
+    .daybox .d{
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted2);
+    }
+    .score{
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      display:flex; gap:8px; align-items:center;
+    }
+    .bar{
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      overflow:hidden;
+      border: 1px solid rgba(255,255,255,.10);
+    }
+    .bar > div{height:100%; width:0%}
+
+    .toast{
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.9);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      transform: translateY(14px);
+      opacity: 0;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 9999;
+      max-width: min(560px, calc(100vw - 32px));
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .toast.show{
+      opacity: 1;
+      transform: translateY(0px);
+    }
+
+    /* Confetti canvas */
+    #confetti{
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      z-index: 9998;
+    }
+  </style>
+</head>
+
+<body>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Project Visible Abs</h1>
+        <p class="sub">90 days. Small wins daily. Muscle stays. Abs show.</p>
+      </div>
+    </div>
+
+    <div class="pillrow">
+      <div class="pill"><span class="dot"></span><span>Day <b id="dayNum">—</b>/90</span></div>
+      <div class="pill"><span class="dot" style="background:var(--accent2); box-shadow: 0 0 18px rgba(167,139,250,.7)"></span><span>Streak <b id="streak">0</b></span></div>
+      <div class="pill"><span class="dot" style="background:var(--accent3); box-shadow: 0 0 18px rgba(251,113,133,.7)"></span><span>This Week <b id="weekScore">—</b></span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT COLUMN -->
+    <div class="card">
+      <h2>Mission Control <span class="tag" id="todayTag">Today</span></h2>
+
+      <div class="hud">
+        <div class="ring">
+          <svg width="220" height="220" viewBox="0 0 220 220" aria-label="Progress ring">
+            <defs>
+              <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="rgba(96,165,250,.95)"/>
+                <stop offset="50%" stop-color="rgba(167,139,250,.95)"/>
+                <stop offset="100%" stop-color="rgba(251,113,133,.9)"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2.8" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <circle cx="110" cy="110" r="88" stroke="rgba(255,255,255,.10)" stroke-width="14" fill="none"/>
+            <circle id="ringArc" cx="110" cy="110" r="88" stroke="url(#g)" stroke-width="14"
+                    stroke-linecap="round" fill="none" filter="url(#glow)"
+                    stroke-dasharray="553" stroke-dashoffset="553"/>
+          </svg>
+          <div class="center">
+            <p class="big" id="progressPct">0%</p>
+            <p class="small" id="daysLeft">90 days left</p>
+            <p class="tiny" id="startDateLabel"></p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <p class="k">Mode</p>
+            <p class="v" id="modeText">— <span id="modeNote"></span></p>
+            <div class="badge" id="targetsBadge"><i>🎯</i><span id="targetsText">—</span></div>
+          </div>
+          <div class="stat">
+            <p class="k">Daily Score</p>
+            <p class="v"><span id="dailyScore">—</span><span>/100</span></p>
+            <div class="badge" id="trackBadge"><i>✅</i><span id="onTrackText">—</span></div>
+          </div>
+          <div class="stat">
+            <p class="k">Step Goal</p>
+            <p class="v" id="stepGoalText">— <span>steps</span></p>
+            <div class="badge"><i>🚶</i><span id="stepRampText">Ramp</span></div>
+          </div>
+          <div class="stat">
+            <p class="k">Fiber Floor</p>
+            <p class="v">20<span>g/day</span></p>
+            <div class="badge"><i>🥝</i><span>Soluble-friendly</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Today’s Check-In <span class="tag">2 minutes</span></h2>
+
+      <div class="form">
+        <label>Date
+          <input type="date" id="date"/>
+        </label>
+
+        <label>Training Type
+          <select id="trainingType">
+            <option value="rest">Rest</option>
+            <option value="upper_strength">Upper Strength</option>
+            <option value="lower_strength">Lower Strength</option>
+            <option value="crossfit">CrossFit</option>
+            <option value="hypertrophy_full">Hypertrophy Full Body</option>
+            <option value="zone2">Zone 2 Only</option>
+          </select>
+        </label>
+
+        <label>Weight (lb)
+          <input type="number" step="0.1" id="weight" placeholder="175.0"/>
+        </label>
+
+        <label>Waist (in) (optional; weekly is fine)
+          <input type="number" step="0.1" id="waist" placeholder="e.g., 34.0"/>
+        </label>
+
+        <label>Calories
+          <input type="number" step="1" id="calories" placeholder="Training 2450 / Rest 2150"/>
+        </label>
+
+        <label>Protein (g)
+          <input type="number" step="1" id="protein" placeholder="180"/>
+        </label>
+
+        <label>Fiber (g)
+          <input type="number" step="0.1" id="fiber" placeholder="20+"/>
+        </label>
+
+        <label>Water (oz)
+          <input type="number" step="1" id="water" placeholder="100+"/>
+        </label>
+
+        <label>Sleep (hours)
+          <input type="number" step="0.1" id="sleep" placeholder="7.0+"/>
+        </label>
+
+        <label>Steps
+          <input type="number" step="1" id="steps" placeholder="7000+"/>
+        </label>
+
+        <label>Digestion (low-FODMAP friendly tracking)
+          <select id="digestion">
+            <option value="good">Good</option>
+            <option value="bloated">Bloated</option>
+            <option value="constipated">Constipated</option>
+          </select>
+        </label>
+
+        <label>Notes (optional)
+          <textarea id="notes" placeholder="Quick note: hunger, stress, meals, fiber supplement, etc."></textarea>
+        </label>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle"><input type="checkbox" id="meditation"/> Meditation</label>
+        <label class="toggle"><input type="checkbox" id="reading"/> Reading</label>
+        <label class="toggle"><input type="checkbox" id="lateSnack"/> Late-night snack?</label>
+        <label class="toggle"><input type="checkbox" id="proteinSnack"/> If snack: protein-forward (25g+)</label>
+        <label class="toggle"><input type="checkbox" id="fiberBoost"/> Fiber assist (kiwi/chia/psyllium)</label>
+      </div>
+
+      <div class="row">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" id="saveBtn">💾 Save Check-In</button>
+          <button class="btn secondary" id="loadTodayBtn">↩︎ Load Today</button>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn secondary small" id="exportBtn">⬇︎ Export</button>
+          <label class="btn secondary small" style="cursor:pointer;">
+            ⬆︎ Import
+            <input id="importFile" type="file" accept="application/json" style="display:none"/>
+          </label>
+          <button class="btn danger small" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <p class="hint" id="coachHint">
+        Dashboard tip: keep fiber increases gradual + match with water. Your goal is boring consistency with exciting feedback.
+      </p>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="card">
+      <h2>Trends + Momentum <span class="tag">visual feedback</span></h2>
+
+      <canvas id="trendChart" width="900" height="300"></canvas>
+      <div class="row" style="margin-top:10px">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn secondary small" data-chart="weight">Weight</button>
+          <button class="btn secondary small" data-chart="waist">Waist</button>
+          <button class="btn secondary small" data-chart="score">Score</button>
+          <button class="btn secondary small" data-chart="protein">Protein</button>
+        </div>
+        <div class="pill" style="padding:8px 10px;">
+          <span style="color:var(--muted); font-size:12px;">14-Day Cut Dial:</span>
+          <b id="cutDial">—</b>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Last 7 Days <span class="tag">mini scoreboard</span></h2>
+      <div class="week" id="weekGrid"></div>
+
+      <div class="divider"></div>
+
+      <h2>Settings <span class="tag">one-time</span></h2>
+      <div class="form">
+        <label>Start Date (Day 1)
+          <input type="date" id="startDate"/>
+        </label>
+        <label>Step Ramp (start → goal)
+          <select id="stepRamp">
+            <option value="7000-10000">7,000 → 10,000 (recommended)</option>
+            <option value="7000-9000">7,000 → 9,000</option>
+            <option value="8000-10000">8,000 → 10,000</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn secondary" id="saveSettingsBtn">⚙️ Save Settings</button>
+        <div class="badge"><i>🔒</i><span>Data stored on this device</span></div>
+      </div>
+
+      <p class="hint">
+        If you want to use this on both iPad + laptop, use Export/Import once per day or once per week.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===========================
+   Project Visible Abs Dashboard
+   - Offline, single file
+   - LocalStorage persistence
+   - Charts + streak + confetti
+   =========================== */
+
+const LS_KEY_ENTRIES = "pva_entries_v1";
+const LS_KEY_SETTINGS = "pva_settings_v1";
+
+const $ = (id)=>document.getElementById(id);
+const qsa = (sel)=>Array.from(document.querySelectorAll(sel));
+
+function iso(d){
+  const dt = new Date(d);
+  dt.setMinutes(dt.getMinutes()-dt.getTimezoneOffset());
+  return dt.toISOString().slice(0,10);
+}
+function parseISO(s){ return new Date(s+"T00:00:00"); }
+function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+function round(n, d=1){ const p=10**d; return Math.round(n*p)/p; }
+
+const defaultSettings = ()=>{
+  const today = new Date();
+  return {
+    startDate: iso(today),               // default Day 1 = today
+    stepRamp: "7000-10000",              // steps ramp preset
+  };
+};
+
+function loadSettings(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_KEY_SETTINGS));
+    return {...defaultSettings(), ...(s||{})};
+  }catch{
+    return defaultSettings();
+  }
+}
+function saveSettings(s){
+  localStorage.setItem(LS_KEY_SETTINGS, JSON.stringify(s));
+}
+
+function loadEntries(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(LS_KEY_ENTRIES)) || [];
+    // Normalize / sort
+    arr.sort((a,b)=>a.date.localeCompare(b.date));
+    return arr;
+  }catch{
+    return [];
+  }
+}
+function saveEntries(arr){
+  arr.sort((a,b)=>a.date.localeCompare(b.date));
+  localStorage.setItem(LS_KEY_ENTRIES, JSON.stringify(arr));
+}
+
+let settings = loadSettings();
+let entries = loadEntries();
+let activeChart = "weight";
+
+/* ====== Targets based on your plan ====== */
+function isTrainingType(t){
+  return t !== "rest";
+}
+function targetsFor(training){
+  if(training){
+    return { calories:2450, protein:180, fat:70, carbs:275, water:120, fiber:20 };
+  }
+  return { calories:2150, protein:180, fat:70, carbs:195, water:100, fiber:20 };
+}
+
+/* ====== Step ramp ====== */
+function getStepRamp(){
+  const [a,b] = settings.stepRamp.split("-").map(Number);
+  return {start:a, goal:b};
+}
+function stepGoalFor(dateISO){
+  const {start, goal} = getStepRamp();
+  const startD = parseISO(settings.startDate);
+  const d = parseISO(dateISO);
+  const days = Math.floor((d - startD) / (1000*60*60*24));
+  const week = Math.max(0, Math.floor(days / 7));
+  const incPerWeek = 500;
+  const target = clamp(start + week*incPerWeek, start, goal);
+  return target;
+}
+
+/* ====== Scoring ======
+   Designed to be motivating:
+   - 0..100
+   - Heavy weight on protein, calories discipline, sleep, steps, fiber/water
+*/
+function scoreEntry(e){
+  const training = isTrainingType(e.trainingType);
+  const t = targetsFor(training);
+  const stepGoal = stepGoalFor(e.date);
+
+  const cal = Number(e.calories||0);
+  const protein = Number(e.protein||0);
+  const fiber = Number(e.fiber||0);
+  const water = Number(e.water||0);
+  const sleep = Number(e.sleep||0);
+  const steps = Number(e.steps||0);
+
+  // Protein (0..28)
+  const proteinScore = clamp((protein / t.protein) * 28, 0, 28);
+
+  // Calories adherence (0..18) – within ±150 = full points; beyond loses points quickly
+  const delta = Math.abs(cal - t.calories);
+  let calScore = 18;
+  if(cal === 0) calScore = 0;
+  else if(delta <= 150) calScore = 18;
+  else if(delta <= 350) calScore = 12;
+  else if(delta <= 600) calScore = 6;
+  else calScore = 2;
+
+  // Fiber (0..12)
+  const fiberScore = clamp((fiber / t.fiber) * 12, 0, 12);
+
+  // Water (0..10)
+  const waterScore = clamp((water / t.water) * 10, 0, 10);
+
+  // Sleep (0..12)
+  const sleepScore = clamp((sleep / 7) * 12, 0, 12);
+
+  // Steps (0..10)
+  const stepsScore = clamp((steps / stepGoal) * 10, 0, 10);
+
+  // Training / recovery extras (0..10)
+  let extra = 0;
+  if(training) extra += 4;
+  if(e.meditation) extra += 2;
+  if(e.reading) extra += 1.5;
+  if(e.fiberBoost) extra += 1.5;
+  if(e.proteinSnack && e.lateSnack) extra += 1; // “snack controlled” credit
+  extra = clamp(extra, 0, 10);
+
+  // Guardrails: late-night snack without protein-forward = small penalty
+  let penalty = 0;
+  if(e.lateSnack && !e.proteinSnack) penalty += 6;
+
+  // Digestion note: no penalty by default, but nudge if constipated and fiber/water low
+  if(e.digestion === "constipated"){
+    if(fiber < 20) penalty += 4;
+    if(water < t.water) penalty += 2;
+  }
+
+  const total = proteinScore + calScore + fiberScore + waterScore + sleepScore + stepsScore + extra - penalty;
+  return clamp(Math.round(total), 0, 100);
+}
+
+function onTrack(e){
+  const training = isTrainingType(e.trainingType);
+  const t = targetsFor(training);
+  const sGoal = stepGoalFor(e.date);
+
+  const cal = Number(e.calories||0);
+  const protein = Number(e.protein||0);
+  const fiber = Number(e.fiber||0);
+  const water = Number(e.water||0);
+  const sleep = Number(e.sleep||0);
+  const steps = Number(e.steps||0);
+
+  const calOk = (cal > 0) && (Math.abs(cal - t.calories) <= 200);
+  const proteinOk = protein >= t.protein;
+  const hits = [
+    fiber >= 20,
+    water >= t.water,
+    sleep >= 7,
+    steps >= sGoal,
+    isTrainingType(e.trainingType)
+  ].filter(Boolean).length;
+
+  return (proteinOk && calOk && hits >= 3);
+}
+
+/* ====== Streak (consecutive OnTrack days ending today) ====== */
+function computeStreak(){
+  const todayISO = iso(new Date());
+  const map = new Map(entries.map(e=>[e.date,e]));
+  let streak = 0;
+  let d = parseISO(todayISO);
+  while(true){
+    const k = iso(d);
+    const e = map.get(k);
+    if(!e) break;
+    if(!onTrack(e)) break;
+    streak++;
+    d = new Date(d.getTime() - 86400000);
+  }
+  return streak;
+}
+
+/* ====== Week score (last 7 days average) ====== */
+function computeWeekScore(){
+  const today = parseISO(iso(new Date()));
+  const map = new Map(entries.map(e=>[e.date,e]));
+  let total = 0, count = 0;
+  for(let i=0;i<7;i++){
+    const d = new Date(today.getTime() - i*86400000);
+    const e = map.get(iso(d));
+    if(e){
+      total += scoreEntry(e);
+      count++;
+    }
+  }
+  return count ? Math.round(total / count) : "—";
+}
+
+/* ====== Day number / progress ring ====== */
+function dayNumber(dateISO){
+  const start = parseISO(settings.startDate);
+  const d = parseISO(dateISO);
+  const days = Math.floor((d - start) / 86400000) + 1;
+  return days;
+}
+function progressPct(dateISO){
+  const dn = dayNumber(dateISO);
+  return clamp(Math.round((dn / 90) * 100), 0, 100);
+}
+function updateRing(pct){
+  const C = 2*Math.PI*88; // circumference
+  const off = C - (pct/100)*C;
+  const arc = $("ringArc");
+  arc.style.strokeDasharray = String(C);
+  arc.style.strokeDashoffset = String(off);
+}
+
+/* ====== Chart ====== */
+function drawChart(kind="weight"){
+  const c = $("trendChart");
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+
+  // Clear
+  ctx.clearRect(0,0,w,h);
+
+  // Background grid
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "rgba(255,255,255,.00)";
+  ctx.fillRect(0,0,w,h);
+
+  // Collect last 30 entries
+  const arr = entries.slice(-30);
+  if(arr.length === 0){
+    ctx.fillStyle = "rgba(255,255,255,.65)";
+    ctx.font = "16px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillText("Log a few days to see trends.", 20, 40);
+    return;
+  }
+
+  const series = arr.map(e=>{
+    const s = scoreEntry(e);
+    return {
+      date: e.date,
+      weight: (e.weight!=="" && e.weight!=null) ? Number(e.weight) : null,
+      waist: (e.waist!=="" && e.waist!=null) ? Number(e.waist) : null,
+      score: s,
+      protein: (e.protein!=="" && e.protein!=null) ? Number(e.protein) : null
+    };
+  });
+
+  let values = series.map(x=>x[kind]).filter(v=>v!=null && !Number.isNaN(v));
+  if(values.length < 2){
+    ctx.fillStyle = "rgba(255,255,255,.65)";
+    ctx.font = "16px " + getComputedStyle(document.body).fontFamily;
+    ctx.fillText("Need at least 2 data points for this chart.", 20, 40);
+    return;
+  }
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pad = (max-min)*0.12 || 1;
+
+  const yMin = min - pad;
+  const yMax = max + pad;
+
+  // Axes margins
+  const L=44, R=18, T=18, B=34;
+  const plotW = w - L - R;
+  const plotH = h - T - B;
+
+  // Grid lines
+  ctx.strokeStyle = "rgba(255,255,255,.10)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let i=0;i<=4;i++){
+    const yy = T + (i/4)*plotH;
+    ctx.moveTo(L, yy);
+    ctx.lineTo(L+plotW, yy);
+  }
+  ctx.stroke();
+
+  // Y labels
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+  for(let i=0;i<=4;i++){
+    const v = yMax - (i/4)*(yMax-yMin);
+    const yy = T + (i/4)*plotH;
+    ctx.fillText(round(v, kind==="score"?0:1).toString(), 10, yy+4);
+  }
+
+  // Line
+  const pts = series.map((p, idx)=>{
+    const v = p[kind];
+    if(v==null || Number.isNaN(v)) return null;
+    const x = L + (idx/(series.length-1))*plotW;
+    const y = T + ((yMax - v)/(yMax-yMin))*plotH;
+    return {x,y,v,date:p.date};
+  }).filter(Boolean);
+
+  // Gradient stroke
+  const grad = ctx.createLinearGradient(L, T, L+plotW, T+plotH);
+  grad.addColorStop(0, "rgba(96,165,250,.95)");
+  grad.addColorStop(.5,"rgba(167,139,250,.95)");
+  grad.addColorStop(1, "rgba(251,113,133,.9)");
+
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  pts.forEach((p,i)=>{
+    if(i===0) ctx.moveTo(p.x,p.y);
+    else ctx.lineTo(p.x,p.y);
+  });
+  ctx.stroke();
+
+  // Points
+  ctx.fillStyle = "rgba(255,255,255,.95)";
+  pts.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3.2, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  // Title
+  ctx.fillStyle = "rgba(255,255,255,.80)";
+  ctx.font = "14px " + getComputedStyle(document.body).fontFamily;
+  const title = ({
+    weight:"Weight (lb)",
+    waist:"Waist (in)",
+    score:"Daily Score",
+    protein:"Protein (g)"
+  })[kind] || kind;
+  ctx.fillText(title, L, 16);
+
+  // X labels (first, middle, last)
+  ctx.fillStyle = "rgba(255,255,255,.55)";
+  ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+  const first = series[0].date, mid = series[Math.floor(series.length/2)].date, last = series[series.length-1].date;
+  ctx.fillText(first.slice(5), L, h-12);
+  ctx.fillText(mid.slice(5), L + plotW/2 - 14, h-12);
+  ctx.fillText(last.slice(5), L + plotW - 40, h-12);
+}
+
+/* ====== Week grid ====== */
+function renderWeek(){
+  const grid = $("weekGrid");
+  grid.innerHTML = "";
+  const today = parseISO(iso(new Date()));
+  const map = new Map(entries.map(e=>[e.date,e]));
+
+  for(let i=6;i>=0;i--){
+    const d = new Date(today.getTime() - i*86400000);
+    const k = iso(d);
+    const e = map.get(k);
+    const s = e ? scoreEntry(e) : null;
+
+    const box = document.createElement("div");
+    box.className = "daybox";
+
+    const top = document.createElement("div");
+    top.innerHTML = `<div class="d">${k}</div>`;
+
+    const bottom = document.createElement("div");
+
+    if(e){
+      const color = s>=85 ? "var(--good)" : (s>=70 ? "var(--warn)" : "var(--bad)");
+      bottom.innerHTML = `
+        <div class="score"><b>${s}</b><span style="color:rgba(255,255,255,.60); font-size:12px;">/100</span></div>
+        <div class="bar"><div style="width:${s}%; background:${color};"></div></div>
+        <div style="color:rgba(255,255,255,.62); font-size:12px; margin-top:6px;">
+          ${onTrack(e) ? "✅ On Track" : "↻ Adjust tomorrow"}
+        </div>
+      `;
+    }else{
+      bottom.innerHTML = `
+        <div class="score"><b style="color:rgba(255,255,255,.40)">—</b><span style="color:rgba(255,255,255,.35); font-size:12px;">/100</span></div>
+        <div class="bar"><div style="width:0%; background:rgba(255,255,255,.10);"></div></div>
+        <div style="color:rgba(255,255,255,.45); font-size:12px; margin-top:6px;">
+          No log
+        </div>
+      `;
+    }
+
+    box.appendChild(top);
+    box.appendChild(bottom);
+    grid.appendChild(box);
+  }
+}
+
+/* ====== Cut Dial (14 day) ======
+   Simple, sane logic:
+   - If 14+ days logged with weight:
+     compare last 7-day avg vs prior 7-day avg.
+*/
+function cutDialText(){
+  const w = entries.filter(e=>e.weight!=null && e.weight!=="").map(e=>({date:e.date, w:Number(e.weight)}));
+  if(w.length < 14) return "Need 14 weigh-ins";
+
+  // take last 14 weigh-ins (not necessarily consecutive)
+  const last14 = w.slice(-14);
+  const first7 = last14.slice(0,7).map(x=>x.w);
+  const last7  = last14.slice(7).map(x=>x.w);
+  const avg = arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
+
+  const a1 = avg(first7);
+  const a2 = avg(last7);
+  const diff = a2 - a1; // negative is losing
+
+  // Also look at waist if available
+  const wa = entries.filter(e=>e.waist!=null && e.waist!=="").map(e=>Number(e.waist));
+  const waistHint = wa.length>=2 ? "" : " (log waist weekly for clarity)";
+
+  if(diff <= -1.0) return "Too fast? +100–150 cals" + waistHint;
+  if(diff <= -0.3) return "On pace. Stay the course" + waistHint;
+  if(diff < 0.2)  return "Slow. -150 cals OR +steps" + waistHint;
+  return "Off track. Tighten weekends" + waistHint;
+}
+
+/* ====== Toast ====== */
+let toastTimer = null;
+function toast(msg){
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
+}
+
+/* ====== Confetti ====== */
+const confetti = (()=> {
+  const canvas = $("confetti");
+  const ctx = canvas.getContext("2d");
+  let W=0,H=0, particles=[], running=false;
+
+  function resize(){
+    W = canvas.width = window.innerWidth * devicePixelRatio;
+    H = canvas.height = window.innerHeight * devicePixelRatio;
+    canvas.style.width = window.innerWidth+"px";
+    canvas.style.height = window.innerHeight+"px";
+  }
+  window.addEventListener("resize", resize);
+
+  function burst(count=160){
+    resize();
+    particles = [];
+    const colors = ["#60a5fa","#a78bfa","#fb7185","#22c55e","#f59e0b","#ffffff"];
+    for(let i=0;i<count;i++){
+      particles.push({
+        x: (window.innerWidth/2 + (Math.random()-0.5)*260) * devicePixelRatio,
+        y: (window.innerHeight/2 + (Math.random()-0.5)*120) * devicePixelRatio,
+        vx:(Math.random()-0.5)*18*devicePixelRatio,
+        vy:(Math.random()-1.2)*18*devicePixelRatio,
+        g: (0.28 + Math.random()*0.18)*devicePixelRatio,
+        r: (3 + Math.random()*6)*devicePixelRatio,
+        a: 1,
+        c: colors[Math.floor(Math.random()*colors.length)],
+        rot: Math.random()*Math.PI,
+        vr: (Math.random()-0.5)*0.25
+      });
+    }
+    if(!running){
+      running=true;
+      requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      p.vy += p.g;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.a *= 0.985;
+
+      ctx.save();
+      ctx.globalAlpha = p.a;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.c;
+      ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+      ctx.restore();
+    });
+    particles = particles.filter(p=>p.a > 0.05 && p.y < H + 40*devicePixelRatio);
+    if(particles.length){
+      requestAnimationFrame(tick);
+    }else{
+      running=false;
+      ctx.clearRect(0,0,W,H);
+    }
+  }
+  return {burst};
+})();
+
+/* ====== UI sync ====== */
+function setFormFromEntry(e){
+  $("date").value = e.date;
+  $("trainingType").value = e.trainingType || "rest";
+  $("weight").value = e.weight ?? "";
+  $("waist").value = e.waist ?? "";
+  $("calories").value = e.calories ?? "";
+  $("protein").value = e.protein ?? "";
+  $("fiber").value = e.fiber ?? "";
+  $("water").value = e.water ?? "";
+  $("sleep").value = e.sleep ?? "";
+  $("steps").value = e.steps ?? "";
+  $("digestion").value = e.digestion || "good";
+  $("notes").value = e.notes || "";
+  $("meditation").checked = !!e.meditation;
+  $("reading").checked = !!e.reading;
+  $("lateSnack").checked = !!e.lateSnack;
+  $("proteinSnack").checked = !!e.proteinSnack;
+  $("fiberBoost").checked = !!e.fiberBoost;
+}
+
+function getEntryFromForm(){
+  const date = $("date").value;
+  return {
+    date,
+    trainingType: $("trainingType").value,
+    weight: $("weight").value === "" ? "" : Number($("weight").value),
+    waist: $("waist").value === "" ? "" : Number($("waist").value),
+    calories: $("calories").value === "" ? "" : Number($("calories").value),
+    protein: $("protein").value === "" ? "" : Number($("protein").value),
+    fiber: $("fiber").value === "" ? "" : Number($("fiber").value),
+    water: $("water").value === "" ? "" : Number($("water").value),
+    sleep: $("sleep").value === "" ? "" : Number($("sleep").value),
+    steps: $("steps").value === "" ? "" : Number($("steps").value),
+    digestion: $("digestion").value,
+    notes: $("notes").value || "",
+    meditation: $("meditation").checked,
+    reading: $("reading").checked,
+    lateSnack: $("lateSnack").checked,
+    proteinSnack: $("proteinSnack").checked,
+    fiberBoost: $("fiberBoost").checked,
+  };
+}
+
+function upsertEntry(e){
+  const idx = entries.findIndex(x=>x.date===e.date);
+  if(idx>=0) entries[idx]=e;
+  else entries.push(e);
+  saveEntries(entries);
+}
+
+function renderHUD(){
+  const todayISO = iso(new Date());
+  const dn = dayNumber(todayISO);
+  $("dayNum").textContent = clamp(dn, 0, 90).toString();
+
+  const pct = progressPct(todayISO);
+  $("progressPct").textContent = pct + "%";
+  updateRing(pct);
+
+  const left = clamp(90 - dn + 1, 0, 90);
+  $("daysLeft").textContent = left + " days left";
+  $("startDateLabel").textContent = "Day 1: " + settings.startDate;
+
+  // Mode based on today's trainingType if logged; otherwise inferred from selector
+  const todayEntry = entries.find(e=>e.date===todayISO) || getEntryFromForm();
+  const training = isTrainingType(todayEntry.trainingType);
+  $("modeText").textContent = training ? "Training" : "Rest";
+  $("modeNote").textContent = training ? "(more fuel)" : "(tighten)";
+  $("todayTag").textContent = training ? "Training Day" : "Rest Day";
+
+  const t = targetsFor(training);
+  $("targetsText").textContent = `${t.calories} cals • ${t.protein}P • ${t.fiber}g fiber`;
+  $("targetsBadge").style.borderColor = training ? "rgba(96,165,250,.35)" : "rgba(255,255,255,.12)";
+
+  // Score + On Track
+  if(entries.find(e=>e.date===todayISO)){
+    const e = entries.find(e=>e.date===todayISO);
+    const s = scoreEntry(e);
+    $("dailyScore").textContent = s.toString();
+    $("onTrackText").textContent = onTrack(e) ? "On Track" : "Not yet";
+    $("trackBadge").style.borderColor = onTrack(e) ? "rgba(34,197,94,.45)" : "rgba(245,158,11,.45)";
+  }else{
+    $("dailyScore").textContent = "—";
+    $("onTrackText").textContent = "Log today";
+    $("trackBadge").style.borderColor = "rgba(255,255,255,.12)";
+  }
+
+  // Steps
+  const sg = stepGoalFor(todayISO);
+  $("stepGoalText").textContent = sg.toString();
+  const ramp = getStepRamp();
+  $("stepRampText").textContent = `${ramp.start}→${ramp.goal}`;
+
+  // Streak + week score
+  const st = computeStreak();
+  $("streak").textContent = st.toString();
+  $("weekScore").textContent = computeWeekScore().toString();
+
+  // Cut dial
+  $("cutDial").textContent = cutDialText();
+
+  // Coach hint (fiber focus)
+  $("coachHint").textContent =
+    "Fiber target: 20g+ (soluble-friendly). Increase slowly + match with water. If constipated: fiber + water + a 10-min walk after meals.";
+
+  renderWeek();
+  drawChart(activeChart);
+}
+
+/* ====== Milestone confetti ====== */
+function maybeCelebrate(entry){
+  const s = scoreEntry(entry);
+  const st = computeStreak();
+
+  // Celebrate:
+  // - first “On Track” day
+  // - score >= 90
+  // - streak milestones
+  const milestones = [7,14,21,30,45,60,75,90];
+
+  if(onTrack(entry) && st === 1){
+    toast("✅ First On-Track day — momentum started.");
+    confetti.burst(130);
+  }else if(s >= 90){
+    toast("🔥 Elite day. That’s the blueprint.");
+    confetti.burst(160);
+  }else if(milestones.includes(st)){
+    toast(`🏅 Streak milestone: ${st} days. Keep it rolling.`);
+    confetti.burst(190);
+  }else{
+    // Positive nudge
+    if(onTrack(entry)) toast("✅ Logged. On track. Win the next 24 hours.");
+    else toast("Saved. Pick 1 lever tomorrow: protein, sleep, steps, or late snack.");
+  }
+}
+
+/* ====== Export/Import ====== */
+function download(filename, text){
+  const a = document.createElement("a");
+  a.setAttribute("href", "data:application/json;charset=utf-8," + encodeURIComponent(text));
+  a.setAttribute("download", filename);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function exportData(){
+  const payload = { settings, entries, exportedAt: new Date().toISOString() };
+  download("project-visible-abs-export.json", JSON.stringify(payload, null, 2));
+  toast("Exported. Save it somewhere safe.");
+}
+
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(data.settings) settings = {...defaultSettings(), ...data.settings};
+      if(Array.isArray(data.entries)) entries = data.entries;
+      saveSettings(settings);
+      saveEntries(entries);
+      syncSettingsUI();
+      toast("Imported successfully.");
+      confetti.burst(120);
+      renderHUD();
+    }catch(e){
+      toast("Import failed. Make sure it's a valid export JSON.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ====== Reset ====== */
+function resetAll(){
+  if(!confirm("Reset will delete all saved entries on this device. Continue?")) return;
+  localStorage.removeItem(LS_KEY_ENTRIES);
+  localStorage.removeItem(LS_KEY_SETTINGS);
+  settings = defaultSettings();
+  entries = [];
+  syncSettingsUI();
+  setDefaultDates();
+  toast("Reset complete.");
+  renderHUD();
+}
+
+/* ====== UI init ====== */
+function syncSettingsUI(){
+  $("startDate").value = settings.startDate;
+  $("stepRamp").value = settings.stepRamp;
+}
+function setDefaultDates(){
+  const todayISO = iso(new Date());
+  $("date").value = todayISO;
+}
+
+function attachEvents(){
+  $("saveBtn").addEventListener("click", ()=>{
+    const e = getEntryFromForm();
+    if(!e.date){
+      toast("Please select a date.");
+      return;
+    }
+
+    // Auto-suggest targets in placeholder/hints (but allow any input)
+    const training = isTrainingType(e.trainingType);
+    const t = targetsFor(training);
+
+    // If calories blank, auto-fill to target (helps adherence)
+    if(e.calories === "") e.calories = t.calories;
+
+    upsertEntry(e);
+    renderHUD();
+    maybeCelebrate(e);
+  });
+
+  $("loadTodayBtn").addEventListener("click", ()=>{
+    const todayISO = iso(new Date());
+    const e = entries.find(x=>x.date===todayISO);
+    if(e){
+      setFormFromEntry(e);
+      toast("Loaded today's saved entry.");
+    }else{
+      toast("No saved entry for today yet.");
+    }
+    renderHUD();
+  });
+
+  $("trainingType").addEventListener("change", ()=>{
+    // Update HUD targets immediately
+    renderHUD();
+  });
+
+  qsa("button[data-chart]").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      activeChart = btn.getAttribute("data-chart");
+      drawChart(activeChart);
+      toast("Chart: " + activeChart);
+    });
+  });
+
+  $("exportBtn").addEventListener("click", exportData);
+  $("importFile").addEventListener("change", (ev)=>{
+    const f = ev.target.files?.[0];
+    if(f) importData(f);
+    ev.target.value = "";
+  });
+
+  $("saveSettingsBtn").addEventListener("click", ()=>{
+    settings.startDate = $("startDate").value || settings.startDate;
+    settings.stepRamp = $("stepRamp").value || settings.stepRamp;
+    saveSettings(settings);
+    toast("Settings saved.");
+    renderHUD();
+  });
+
+  $("resetBtn").addEventListener("click", resetAll);
+
+  // When date changes, load existing entry if present
+  $("date").addEventListener("change", ()=>{
+    const k = $("date").value;
+    const e = entries.find(x=>x.date===k);
+    if(e) setFormFromEntry(e);
+    renderHUD();
+  });
+}
+
+/* ====== Boot ====== */
+function boot(){
+  syncSettingsUI();
+  setDefaultDates();
+
+  // If today's entry exists, load it for convenience
+  const todayISO = iso(new Date());
+  const todayEntry = entries.find(e=>e.date===todayISO);
+  if(todayEntry) setFormFromEntry(todayEntry);
+
+  attachEvents();
+  renderHUD();
+
+  // Tiny “first-run” excitement
+  if(entries.length === 0){
+    toast("Welcome. Log today to start the streak.");
+  }
+}
+boot();
+</script>
+</body>
+</html>
